@@ -101,9 +101,8 @@
  canvas.width=width;canvas.height=Math.round(width*.75);g.viewport(0,0,width,canvas.height)
  }
  function render(t){
- if(scrollY>innerHeight*.65)return
  if(t-last>=31){
- last=t;x+=(nx-x)*.095;y+=(ny+Math.min(1,scrollY/innerHeight)-y)*.10
+ last=t;x+=(nx-x)*.095;y+=(ny-y)*.10
  g.uniform1f(tm,(t-start)*.00072);g.uniform2f(tilt,x,y);g.drawArrays(g.TRIANGLES,0,3)
  if(!canvas.classList.contains('live'))canvas.classList.add('live')
  }
@@ -114,7 +113,6 @@
  if(!reduced.matches&&visible&&!document.hidden)frame=requestAnimationFrame(render)
  }
  resize()
- addEventListener('scroll',()=>{if(scrollY<=innerHeight*.65&&last<performance.now()-90)update()},{passive:true})
  hero.addEventListener('pointermove',ev=>{if(ev.pointerType==='mouse'){nx=ev.clientX/innerWidth-.5;ny=ev.clientY/innerHeight-.5}})
  hero.addEventListener('pointerleave',()=>{nx=ny=0})
  addEventListener('resize',resize)
