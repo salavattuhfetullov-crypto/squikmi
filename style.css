@@ -304,19 +304,23 @@ dialog{background:#101216}
 .ticker{margin-top:clamp(56px,8vw,120px)}
 @media(prefers-reduced-motion:no-preference){
  .flight{position:relative;isolation:isolate}
- .flight:after{content:"";display:block;height:148vh;height:148svh}
+ .flight:after{content:"";display:block;height:190vh;height:190svh}
  .flight .hero{position:sticky;top:0;min-height:100vh;min-height:100svh;overflow:hidden}
  .hero:after{opacity:var(--veil,1)}
  .intro{transform-origin:50% 50%}
  #universe{will-change:transform,opacity;transform-origin:50% 50%;backface-visibility:hidden}
  #work{position:relative;margin-top:-100vh;margin-top:-100svh;scroll-margin-top:-20px}
- #work>.collection{transform-origin:50% 0}
+ #work .entry{display:block;transform-origin:50% 85%}
+ #work .tile.awaiting:not(:focus-visible){opacity:0;pointer-events:none}
+ #work .tile:focus-visible{opacity:1}
+ #work .group h3{transition:opacity .46s ease,transform .56s cubic-bezier(.2,.8,.2,1)}
+ #work .group.pending h3{opacity:0;transform:translateY(16px)}
  .scroll-cue{position:absolute;bottom:4.2%;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;letter-spacing:.13em;font-weight:650;font-size:.73rem;text-transform:uppercase;color:#b8bbc4;pointer-events:none;white-space:nowrap}
  .scroll-cue i{display:block;width:15px;height:24px;border:1px solid #ffffff75;border-radius:20px;position:relative}
  .scroll-cue i:after{content:'';position:absolute;left:5px;top:4px;width:3px;height:5px;border-radius:3px;background:#ff985b;animation:indicate 1.8s infinite}
  @keyframes indicate{0%,100%{opacity:0;transform:translateY(0)}30%{opacity:1}78%{opacity:0;transform:translateY(8px)}}
  @media(max-width:800px){
- .flight:after{height:128vh;height:128svh}
+ .flight:after{height:164vh;height:164svh}
  .flight .hero{padding-bottom:86px}
  .flight #universe{top:clamp(140px,23svh,calc(70px + min(33vw,200px)))}
  .flight .intro{padding-top:calc(clamp(140px,23svh,70px + min(33vw,200px)) + min(25vw,162px) + 10px)}

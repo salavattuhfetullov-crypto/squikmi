@@ -14,6 +14,77 @@ function progress(){
 addEventListener('scroll',progress,{passive:true})
 addEventListener('resize',progress);progress()
 $('.belt').append($('.belt>div').cloneNode(true))
+
+// Observe each untransformed card. Only the cards entering together share a queue.
+const gallery=(()=>{
+ const tiles=[...$$('#work .tile')]
+ const groups=[...$$('#work .group')]
+ const narrow=matchMedia('(max-width:810px)')
+ const visible=new Set(),animations=new Map()
+ let ready=false,nextStart=0,watch
+ function stop(tile){
+  const run=animations.get(tile)
+  if(run){run.cancel();animations.delete(tile)}
+ }
+ function reveal(tile,instant=false){
+  if(!tile.classList.contains('awaiting'))return
+  tile.classList.remove('awaiting')
+  tile.closest('.group').classList.remove('pending')
+  if(instant||reduced.matches)return
+  const now=performance.now()
+  const wait=Math.max(0,Math.min(nextStart-now,narrow.matches?340:760))
+  nextStart=now+wait+(narrow.matches?170:190)
+  const rise=narrow.matches?40:56
+  const run=tile.querySelector('.entry').animate([
+   {opacity:0,transform:'perspective(1050px) translate3d(0,'+rise+'px,-58px) rotateX(7deg)'},
+   {opacity:1,transform:'perspective(1050px) translate3d(0,0,0) rotateX(0deg)'}
+  ],{duration:narrow.matches?620:730,delay:wait,fill:'backwards',easing:'cubic-bezier(.19,.88,.25,1)'})
+  animations.set(tile,run)
+  run.onfinish=()=>{if(animations.get(tile)===run)animations.delete(tile)}
+ }
+ function flush(){
+  if(!ready||reduced.matches)return
+  for(const tile of tiles)if(visible.has(tile)&&!tile.closest('.group').hidden)reveal(tile)
+ }
+ function reset(){
+  if(watch){watch.disconnect();watch=null}
+  visible.clear();nextStart=0
+  const enabled=!reduced.matches&&'IntersectionObserver' in window&&!!Element.prototype.animate
+  for(const g of groups)g.classList.toggle('pending',enabled)
+  for(const tile of tiles){
+   stop(tile);tile.classList.toggle('awaiting',enabled)
+  }
+  if(!enabled)return
+  watch=new IntersectionObserver((entries,observer)=>{
+   if(observer!==watch||reduced.matches)return
+   for(const e of entries){
+    const tile=e.target
+    if(e.isIntersecting&&e.intersectionRatio>=.12){
+     visible.add(tile)
+    }else{
+     visible.delete(tile)
+     if(!e.isIntersecting&&e.boundingClientRect.top>=innerHeight-1&&!tile.matches(':focus')){
+      stop(tile);tile.classList.add('awaiting')
+     }
+    }
+   }
+   flush()
+  },{threshold:[0,.12]})
+  tiles.forEach(tile=>watch.observe(tile))
+ }
+ for(const tile of tiles)tile.addEventListener('focus',()=>{
+  stop(tile);reveal(tile,true)
+ })
+ reduced.addEventListener('change',()=>reset())
+ reset()
+ return {reset,setReady(value){
+  if(value===ready)return
+  ready=value
+  if(ready)flush()
+  else if(!reduced.matches)reset()
+ }}
+})()
+
 ;(()=>{
  const hero=$('.hero'),track=$('.flight'),intro=$('.intro'),space=$('#universe')
  const sky=$('#dust'),ctx=sky.getContext('2d'),work=$('#work'),cue=$('.scroll-cue')
@@ -28,7 +99,7 @@ $('.belt').append($('.belt>div').cloneNode(true))
  }))
  let W,H,view,lead,distance,originX,originY,radius,phone,frame=0,last=0,painted=-1
  let mx=0,my=0,px=0,py=0,position=0,queued=0
- const fragments=[...document.querySelectorAll('#work>h2,#work>.tabs,#work>.collection')]
+ const fragments=[...document.querySelectorAll('#work>h2,#work>.tabs')]
  function size(){
   queued=0
   W=hero.clientWidth;H=hero.clientHeight
@@ -45,7 +116,7 @@ $('.belt').append($('.belt>div').cloneNode(true))
   if(reduced.matches){
    cancelAnimationFrame(frame);frame=0
    for(const el of [space,hero,intro,cue,work,...fragments])el.removeAttribute('style')
-   intro.inert=false;work.inert=false
+   intro.inert=false;work.inert=false;gallery.reset()
    return
   }
   update(position);wake()
@@ -53,14 +124,14 @@ $('.belt').append($('.belt>div').cloneNode(true))
  function measure(){if(!queued)queued=requestAnimationFrame(size)}
  function update(p){
   const approach=ease(0,.43,p),fade=ease(.01,.235,p)
-  const travel=clamp(p/.72)
-  const zoom=Math.exp(Math.log(Math.max(8,Math.hypot(W,view)*.88/radius))*Math.pow(travel,1.56))
+  const travel=clamp(p/.744)
+  const zoom=Math.exp(Math.log(Math.max(8,Math.hypot(W,view)*.88/radius))*(travel*travel*(1.9-.9*travel)))
   const x=(W/2-originX)*approach-px*13*(1-approach)
   const y=(lead+view*.5-originY)*approach-py*9*(1-approach)
-  const bank=approach*6+Math.pow(travel,3)*27
+  const bank=approach*6+ease(.21,1,travel)*21
   // Put the camera just above the near side of the disk as it passes the horizon.
   space.style.transform='translate3d(-50%,-50%,0) translate3d('+x+'px,'+y+'px,0) rotate('+bank+'deg) scale('+zoom+') translateY('+(ease(.23,.66,p)*radius*.16)+'px)'
-  space.style.opacity=1-ease(.46,.69,p)
+  space.style.opacity=1-ease(.49,.715,p)
   hero.style.setProperty('--veil',1-ease(0,.36,p))
   intro.style.opacity=1-fade
   intro.style.transform='translate3d('+(phone?0:-fade*W*.095)+'px,'+((phone?1:-1)*fade*view*.14)+'px,0) scale('+(1+.11*fade)+')'
@@ -69,21 +140,23 @@ $('.belt').append($('.belt>div').cloneNode(true))
   work.inert=p<.62
   work.style.pointerEvents=p<.62?'none':''
   fragments.forEach((el,i)=>{
-   const appear=ease(.55+i*.036,.79+i*.059,p)
+   const appear=ease(.585+i*.04,.807+i*.044,p)
    el.style.opacity=appear
-   el.style.transform=appear===1?'none':'translate3d(0,'+((1-appear)*(i===2?47:14))+'px,0) scale('+(.58+appear*.42)+')'
+   el.style.transform=appear===1?'none':'translate3d(0,'+((1-appear)*16)+'px,0) scale('+(.58+appear*.42)+')'
   })
+  work.style.opacity=ease(.595,.71,p)
+  if(p>=.714||p<=.59)gallery.setReady(p>=.714)
   painted=p
  }
  function paint(t,p){
   ctx.clearRect(0,0,W,H)
   if(p>.925)return
-  const approach=ease(0,.43,p),flight=ease(.08,.72,p),warp=ease(.17,.6,p)*(1-ease(.59,.89,p))
-  const alpha=1-ease(.68,.92,p)
+  const approach=ease(0,.43,p),flight=ease(.085,.755,p),warp=ease(.18,.625,p)*(1-ease(.61,.86,p))
+  const alpha=1-ease(.67,.88,p)
   const cx=originX+(W/2-originX)*approach,cy=originY+(lead+view/2-originY)*approach
   const half=Math.hypot(W,view)*.54
   const count=phone?310:stars.length
-  const age=t*.000007+flight*1.6+p*.16
+  const age=t*.000007+flight*1.46+p*.16
   const roll=flight*.68
   const minRadius=radius*(1-ease(.28,.61,p))
   ctx.lineCap='round'
@@ -121,9 +194,9 @@ $('.belt').append($('.belt>div').cloneNode(true))
   if(reduced.matches)return
   const target=clamp((scrollY-lead)/distance)
   const dt=Math.max(1,Math.min(80,t-last||16));last=t
-  // Follow touch movement immediately. Dampen individual wheel notches on desktop.
-  if(phone||Math.abs(target-position)>.32||target===1||target===0)position=target
-  else position+=(target-position)*(1-Math.exp(-dt/54))
+  // A short time-based ease filters wheel steps and touch sampling jitter.
+  if(Math.abs(target-position)>.38||scrollY>lead+distance+view*.15)position=target
+  else position+=(target-position)*(1-Math.exp(-dt/(phone?42:82)))
   if(Math.abs(position-target)<.00025)position=target
   const moving=painted!==position
   const pointer=Math.abs(mx-px)+Math.abs(my-py)>.002
@@ -165,8 +238,9 @@ $$('.tabs button').forEach(btn=>btn.onclick=()=>{
  $('.collection').dataset.filter=f
  $$('.group').forEach(g=>{
  g.hidden=f!=='all'&&g.dataset.type!==f
- if(!g.hidden&&!reduced.matches)g.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:320,easing:'ease-out'})
+
  })
+ gallery.reset()
  if($('.tabs').getBoundingClientRect().top<80)$('#work').scrollIntoView()
  progress()
 })
