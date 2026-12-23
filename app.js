@@ -31,14 +31,12 @@ const gallery=(()=>{
   tile.classList.remove('awaiting')
   tile.closest('.group').classList.remove('pending')
   if(instant||reduced.matches)return
-  const now=performance.now()
-  const wait=narrow.matches?0:Math.max(0,Math.min(nextStart-now,760))
-  nextStart=now+wait+(narrow.matches?410:190)
+  nextStart=performance.now()+410
   const rise=narrow.matches?40:56
   const run=tile.querySelector('.entry').animate([
    {opacity:0,transform:'perspective(1050px) translate3d(0,'+rise+'px,-58px) rotateX(7deg)'},
    {opacity:1,transform:'perspective(1050px) translate3d(0,0,0) rotateX(0deg)'}
-  ],{duration:narrow.matches?620:730,delay:wait,fill:'backwards',easing:'cubic-bezier(.19,.88,.25,1)'})
+  ],{duration:narrow.matches?620:700,fill:'backwards',easing:'cubic-bezier(.19,.88,.25,1)'})
   animations.set(tile,run)
   run.onfinish=()=>{if(animations.get(tile)===run)animations.delete(tile)}
  }
@@ -46,9 +44,9 @@ const gallery=(()=>{
   if(!ready||reduced.matches)return
   for(const tile of tiles){
    if(!visible.has(tile)||tile.closest('.group').hidden||!tile.classList.contains('awaiting'))continue
-   // Start at most one mobile entrance per beat, even after a stalled frame.
+   // Start at most one entrance per beat, even after a stalled frame.
    const remaining=nextStart-performance.now()
-   if(narrow.matches&&remaining>0){
+   if(remaining>0){
     if(!queueTimer)queueTimer=setTimeout(()=>{queueTimer=0;flush()},Math.ceil(remaining))
     return
    }
@@ -155,7 +153,7 @@ const gallery=(()=>{
    el.style.transform=appear===1?'none':'translate3d(0,'+((1-appear)*16)+'px,0) scale('+(.58+appear*.42)+')'
   })
   work.style.opacity=ease(.595,.71,p)
-  const onset=phone ? .835 : .714
+  const onset=.835
   if(p>=onset||p<=.59)gallery.setReady(p>=onset)
   painted=p
  }
@@ -201,9 +199,38 @@ const gallery=(()=>{
   ctx.globalAlpha=1
  }
  // Limit only the opening gesture. Once at the gallery, native scrolling takes over.
- let touch=null,glide=null,dragY=0,landedAt=-Infinity
+ let touch=null,glide=null,dragY=0,landedAt=-Infinity,lastWheel=-Infinity
  const landing=()=>lead+distance-52
- function cancelGlide(){glide=null;touch=null}
+ function cancelGlide(){glide=null;touch=null;lastWheel=-Infinity}
+ function wheelMove(e){
+  if(reduced.matches||e.ctrlKey||e.metaKey||e.shiftKey||!e.cancelable||
+     !e.deltaY||Math.abs(e.deltaX)>Math.abs(e.deltaY)||
+     header.classList.contains('open')||document.querySelector('dialog[open]'))return
+  if(e.deltaY<0){cancelGlide();return}
+  const now=performance.now(),end=landing()
+  // Absorb the tail of the same wheel burst, then return to native scrolling.
+  if(scrollY>=end-4&&!glide){
+   if(Math.abs(scrollY-end)<4&&now-lastWheel<185&&now-landedAt<850){
+    e.preventDefault();lastWheel=now
+   }
+   return
+  }
+  e.preventDefault()
+  lastWheel=now
+  if(glide&&glide.to===end)return
+  touch=null
+  const delta=e.deltaY*(e.deltaMode===1?32:e.deltaMode===2?view:1)
+  const goal=(glide?.to??scrollY)+delta
+  // A fast spin completes the whole flight. Small steps keep precise control.
+  const fly=goal-scrollY>=Math.min(360,view*.43)||goal>=end-view*.07
+  const from=scrollY,to=fly?end:goal
+  if(fly){
+   glide={from,to,elapsed:0,duration:Math.max(370,(to-from)/distance*1650)}
+  }else{
+   glide={from,to,wheel:true,elapsed:0,duration:Math.max(230,(to-from)/distance*1820)}
+  }
+  wake()
+ }
  function touchStart(e){
   if(e.touches.length!==1||!phone||reduced.matches||document.querySelector('dialog[open]')||header.classList.contains('open')){
    cancelGlide();return
@@ -254,10 +281,10 @@ const gallery=(()=>{
   let y
   if(glide){
    const run=glide
-   run.elapsed+=Math.min(dt,40)
+   run.elapsed+=Math.min(dt,phone?40:66)
    const f=clamp(run.elapsed/run.duration)
    // Ease through the horizon and decelerate as the gallery settles.
-   const u=f*f*(3-2*f)
+   const u=run.wheel?1-(1-f)**2:f*f*(3-2*f)
    y=run.from+(run.to-run.from)*u
    if(f>=1){
     glide=null
@@ -275,7 +302,7 @@ const gallery=(()=>{
  addEventListener('touchmove',touchMove,{passive:false})
  addEventListener('touchend',touchEnd,{passive:true})
  addEventListener('touchcancel',cancelGlide,{passive:true})
- addEventListener('wheel',cancelGlide,{passive:true})
+ addEventListener('wheel',wheelMove,{passive:false})
  addEventListener('keydown',cancelGlide)
  document.addEventListener('click',e=>{if(e.target.closest('a,button'))cancelGlide()},true)
  function tick(t){
@@ -327,8 +354,8 @@ const gallery=(()=>{
 const projects={
 rent:{title:'Аренда помещений',sub:'Сайт для бизнеса',text:'Для базы под Казанью сделал интерактивный план территории. Можно выбрать корпус, посмотреть фотографии и подобрать помещение по площади и типу отопления.',images:['snap1','more1'],shots:['Главная','План базы'],url:'https://kazan-business-spaces-7m12.salavattuhfetullov.chatgpt.site/'},
 fit:{title:'Хоуми Фитнес',sub:'Веб-приложение',text:'По пути из гаража в зал камера следует за розовой BMW M4. В конце маршрута открывается план на неделю. Выбираешь тренировку, отмечаешь подходы и следишь за прогрессом.',images:['m4','workouts','fitness','street'],shots:['BMW M4','Тренировки','Обзор','Город'],url:'https://salavattuhfetullov-crypto.github.io/homey-fitness/'},
-dji:{title:'DJI Mavic 4 Pro',sub:'dji.com',text:'Знакомство с камерой дрона начинается с полёта над ледником. Дальше можно сравнить объективы и увидеть примеры съёмки.',images:['dji'],url:'https://www.dji.com/mavic-4-pro'},
-poppi:{title:'Poppi',sub:'drinkpoppi.com',text:'В центре витрины — банка газировки. Крупные планы и сочные цвета переходят в каталог, где у каждого вкуса своя палитра.',images:['poppi','flavors'],shots:['Витрина','Подборки'],url:'https://drinkpoppi.com/'},
+kattan:{title:'КАТАН',sub:'kattan.ru',text:'Загородные дома из клееного бруса. От общего вида дома в сосновом лесу сайт переходит к деталям фасада, знакомит с командой и показывает её проекты.',images:['kattan','kattan-detail'],shots:['Главная','О компании'],url:'https://kattan.ru/'},
+flexity:{title:'Flexity',sub:'flexity.ru',text:'Сервисные офисы в центре Москвы. Фотографии интерьеров помогают представить рабочий день в каждом пространстве. На сайте можно выбрать локацию и записаться на просмотр.',images:['flexity','flexity-detail'],shots:['Главная','Офисы'],url:'https://flexity.ru/'},
 igloo:{title:'Igloo Inc.',sub:'igloo.inc',text:'Прокрутка управляет путешествием по ледяному миру. Камера приближается к иглу, и постройка рассыпается на отдельные блоки. Лучше смотреть на большом экране.',images:['igloo'],url:'https://www.igloo.inc/'}
 }
 $$('.tabs button').forEach(btn=>btn.onclick=()=>{
