@@ -19,9 +19,9 @@ $('.belt').append($('.belt>div').cloneNode(true))
 const gallery=(()=>{
  const tiles=[...$$('#work .tile')]
  const groups=[...$$('#work .group')]
- const narrow=matchMedia('(max-width:810px)')
+ const narrow=matchMedia('(max-width:810px), (pointer:coarse)')
  const visible=new Set(),animations=new Map()
- let ready=false,nextStart=0,watch
+ let ready=false,nextStart=0,watch,queueTimer=0
  function stop(tile){
   const run=animations.get(tile)
   if(run){run.cancel();animations.delete(tile)}
@@ -32,8 +32,8 @@ const gallery=(()=>{
   tile.closest('.group').classList.remove('pending')
   if(instant||reduced.matches)return
   const now=performance.now()
-  const wait=Math.max(0,Math.min(nextStart-now,narrow.matches?340:760))
-  nextStart=now+wait+(narrow.matches?170:190)
+  const wait=narrow.matches?0:Math.max(0,Math.min(nextStart-now,760))
+  nextStart=now+wait+(narrow.matches?410:190)
   const rise=narrow.matches?40:56
   const run=tile.querySelector('.entry').animate([
    {opacity:0,transform:'perspective(1050px) translate3d(0,'+rise+'px,-58px) rotateX(7deg)'},
@@ -44,11 +44,20 @@ const gallery=(()=>{
  }
  function flush(){
   if(!ready||reduced.matches)return
-  for(const tile of tiles)if(visible.has(tile)&&!tile.closest('.group').hidden)reveal(tile)
+  for(const tile of tiles){
+   if(!visible.has(tile)||tile.closest('.group').hidden||!tile.classList.contains('awaiting'))continue
+   // Start at most one mobile entrance per beat, even after a stalled frame.
+   const remaining=nextStart-performance.now()
+   if(narrow.matches&&remaining>0){
+    if(!queueTimer)queueTimer=setTimeout(()=>{queueTimer=0;flush()},Math.ceil(remaining))
+    return
+   }
+   reveal(tile)
+  }
  }
  function reset(){
   if(watch){watch.disconnect();watch=null}
-  visible.clear();nextStart=0
+  clearTimeout(queueTimer);queueTimer=0;visible.clear();nextStart=0
   const enabled=!reduced.matches&&'IntersectionObserver' in window&&!!Element.prototype.animate
   for(const g of groups)g.classList.toggle('pending',enabled)
   for(const tile of tiles){
@@ -88,7 +97,7 @@ const gallery=(()=>{
 ;(()=>{
  const hero=$('.hero'),track=$('.flight'),intro=$('.intro'),space=$('#universe')
  const sky=$('#dust'),ctx=sky.getContext('2d'),work=$('#work'),cue=$('.scroll-cue')
- const small=matchMedia('(max-width:800px)')
+ const small=matchMedia('(max-width:800px), (pointer:coarse)')
  const clamp=x=>Math.min(1,Math.max(0,x))
  const ease=(a,b,x)=>{const u=clamp((x-a)/(b-a));return u*u*(3-2*u)}
  let seed=873
@@ -98,10 +107,11 @@ const gallery=(()=>{
   r:.34+rand()**3*1.1,tint:rand(),phase:rand()*6.28
  }))
  let W,H,view,lead,distance,originX,originY,radius,phone,frame=0,last=0,painted=-1
- let mx=0,my=0,px=0,py=0,position=0,queued=0
+ let mx=0,my=0,px=0,py=0,position=0,queued=0,starBudget=310
  const fragments=[...document.querySelectorAll('#work>h2,#work>.tabs')]
  function size(){
   queued=0
+  if(W!==undefined&&hero.clientWidth!==W)cancelGlide()
   W=hero.clientWidth;H=hero.clientHeight
   view=$('.viewport-meter').offsetHeight
   lead=Math.max(0,H-view)
@@ -114,7 +124,7 @@ const gallery=(()=>{
   hero.style.top=-lead+'px'
   position=clamp((scrollY-lead)/distance);painted=-1
   if(reduced.matches){
-   cancelAnimationFrame(frame);frame=0
+   cancelGlide();cancelAnimationFrame(frame);frame=0
    for(const el of [space,hero,intro,cue,work,...fragments])el.removeAttribute('style')
    intro.inert=false;work.inert=false;gallery.reset()
    return
@@ -145,7 +155,8 @@ const gallery=(()=>{
    el.style.transform=appear===1?'none':'translate3d(0,'+((1-appear)*16)+'px,0) scale('+(.58+appear*.42)+')'
   })
   work.style.opacity=ease(.595,.71,p)
-  if(p>=.714||p<=.59)gallery.setReady(p>=.714)
+  const onset=phone ? .835 : .714
+  if(p>=onset||p<=.59)gallery.setReady(p>=onset)
   painted=p
  }
  function paint(t,p){
@@ -155,7 +166,7 @@ const gallery=(()=>{
   const alpha=1-ease(.67,.88,p)
   const cx=originX+(W/2-originX)*approach,cy=originY+(lead+view/2-originY)*approach
   const half=Math.hypot(W,view)*.54
-  const count=phone?310:stars.length
+  const count=phone?starBudget:stars.length
   const age=t*.000007+flight*1.46+p*.16
   const roll=flight*.68
   const minRadius=radius*(1-ease(.28,.61,p))
@@ -189,21 +200,109 @@ const gallery=(()=>{
   }
   ctx.globalAlpha=1
  }
+ // Limit only the opening gesture. Once at the gallery, native scrolling takes over.
+ let touch=null,glide=null,dragY=0,landedAt=-Infinity
+ const landing=()=>lead+distance-52
+ function cancelGlide(){glide=null;touch=null}
+ function touchStart(e){
+  if(e.touches.length!==1||!phone||reduced.matches||document.querySelector('dialog[open]')||header.classList.contains('open')){
+   cancelGlide();return
+  }
+  const repeated=(!!glide&&Math.abs(glide.to-landing())<4)||
+   (Math.abs(scrollY-landing())<4&&performance.now()-landedAt<260)
+  if(!repeated)glide=null
+  if(!repeated&&scrollY>=landing()-4){touch=null;return}
+  const point=e.touches[0]
+  touch={repeated,x:point.clientX,y:point.clientY,start:scrollY,lastY:point.clientY,
+   startTime:e.timeStamp,lastTime:e.timeStamp,speed:0,drag:false}
+ }
+ function touchMove(e){
+  if(!touch)return
+  if(e.touches.length!==1||!e.cancelable){cancelGlide();return}
+  const point=e.touches[0],dy=touch.y-point.clientY
+  if(!touch.drag){
+   if(Math.abs(point.clientX-touch.x)>Math.abs(dy)||dy<=0){
+    cancelGlide();return
+   }
+   touch.drag=true
+  }
+  e.preventDefault()
+  const speed=(touch.lastY-point.clientY)/Math.max(5,e.timeStamp-touch.lastTime)
+  touch.speed=speed*.72+touch.speed*.28
+  touch.lastTime=e.timeStamp;touch.lastY=point.clientY
+  // Extra flicks should not restart the trip or add momentum past the gallery.
+  if(touch.repeated&&dy>0)return
+  glide=null
+  dragY=Math.max(0,Math.min(landing(),touch.start+dy))
+  wake()
+ }
+ function touchEnd(e){
+  const gesture=touch
+  touch=null
+  if(!gesture?.drag||gesture.repeated||glide)return
+  const delta=gesture.y-gesture.lastY
+  const elapsed=Math.max(1,e.timeStamp-gesture.startTime)
+  const speed=e.timeStamp-gesture.lastTime<115?Math.max(gesture.speed,delta/elapsed):0
+  const flick=delta>Math.min(65,view*.095)&&speed>.72&&gesture.speed>0
+  const to=flick||dragY>=landing()-.09*view?landing():Math.min(landing(),dragY+Math.max(0,speed)*98)
+  const from=scrollY,span=Math.abs(to-from)/distance
+  if(span<.001)return
+  glide={from,to,elapsed:0,duration:flick||span>.27?Math.max(370,span*1650):Math.max(120,span*1240)}
+  wake()
+ }
+ function advance(dt){
+  let y
+  if(glide){
+   const run=glide
+   run.elapsed+=Math.min(dt,40)
+   const f=clamp(run.elapsed/run.duration)
+   // Ease through the horizon and decelerate as the gallery settles.
+   const u=f*f*(3-2*f)
+   y=run.from+(run.to-run.from)*u
+   if(f>=1){
+    glide=null
+    if(Math.abs(y-landing())<4)landedAt=performance.now()
+   }
+  }else if(touch?.drag&&!touch.repeated){
+   const diff=dragY-scrollY
+   const maxStep=distance*Math.min(dt,34)/1420
+   y=scrollY+Math.sign(diff)*Math.min(maxStep,Math.abs(diff)*(1-Math.exp(-dt/65)))
+  }else return false
+  scrollTo({top:y,behavior:'instant'})
+  return true
+ }
+ addEventListener('touchstart',touchStart,{passive:true})
+ addEventListener('touchmove',touchMove,{passive:false})
+ addEventListener('touchend',touchEnd,{passive:true})
+ addEventListener('touchcancel',cancelGlide,{passive:true})
+ addEventListener('wheel',cancelGlide,{passive:true})
+ addEventListener('keydown',cancelGlide)
+ document.addEventListener('click',e=>{if(e.target.closest('a,button'))cancelGlide()},true)
  function tick(t){
   frame=0
   if(reduced.matches)return
-  const target=clamp((scrollY-lead)/distance)
   const dt=Math.max(1,Math.min(80,t-last||16));last=t
-  // A short time-based ease filters wheel steps and touch sampling jitter.
-  if(Math.abs(target-position)>.38||scrollY>lead+distance+view*.15)position=target
-  else position+=(target-position)*(1-Math.exp(-dt/(phone?42:82)))
+  if(phone&&position<.86){
+   if(dt>37)starBudget=Math.max(105,starBudget-14)
+   else if(dt<21)starBudget=Math.min(310,starBudget+2)
+  }
+  const driven=advance(dt)
+  const target=clamp((scrollY-lead)/distance)
+  if(driven||scrollY<=0)position=target
+  else if(phone){
+   // Also constrain the visual step for native scrolling and assistive inputs.
+   const delta=target-position
+   const step=Math.min(dt,40)/(delta>0?1050:470)
+   position+=Math.sign(delta)*Math.min(step,Math.abs(delta)*(1-Math.exp(-dt/52)))
+  }else if(Math.abs(target-position)>.38||scrollY>lead+distance+view*.15)position=target
+  else position+=(target-position)*(1-Math.exp(-dt/82))
   if(Math.abs(position-target)<.00025)position=target
   const moving=painted!==position
   const pointer=Math.abs(mx-px)+Math.abs(my-py)>.002
   px+=(mx-px)*.1;py+=(my-py)*.1
   if(moving||pointer)update(position)
   if(moving||pointer||t-lastPaint>(phone?47:31)){paint(t,position);lastPaint=t}
-  if(position<.925||position!==target)wake()
+  if(glide||(touch?.drag&&!touch.repeated)||position<.925||position!==target)wake()
  }
  let lastPaint=-100
  function wake(){
