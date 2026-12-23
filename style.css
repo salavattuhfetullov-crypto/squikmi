@@ -298,3 +298,41 @@ dialog{background:#101216}
 @media(max-width:360px){.intro .pill{padding:0 12px;font-size:.79rem}.intro p{font-size:.88rem}}
 @media(prefers-reduced-motion:reduce){#orbit,#dust{display:none}}
 
+
+.viewport-meter{position:absolute;height:100vh;height:100svh;width:0;visibility:hidden;pointer-events:none}
+.scroll-cue{display:none}
+.ticker{margin-top:clamp(56px,8vw,120px)}
+@media(prefers-reduced-motion:no-preference){
+ .flight{position:relative;isolation:isolate}
+ .flight:after{content:"";display:block;height:148vh;height:148svh}
+ .flight .hero{position:sticky;top:0;min-height:100vh;min-height:100svh;overflow:hidden}
+ .hero:after{opacity:var(--veil,1)}
+ .intro{transform-origin:50% 50%}
+ #universe{will-change:transform,opacity;transform-origin:50% 50%;backface-visibility:hidden}
+ #work{position:relative;margin-top:-100vh;margin-top:-100svh;scroll-margin-top:-20px}
+ #work>.collection{transform-origin:50% 0}
+ .scroll-cue{position:absolute;bottom:4.2%;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;letter-spacing:.13em;font-weight:650;font-size:.73rem;text-transform:uppercase;color:#b8bbc4;pointer-events:none;white-space:nowrap}
+ .scroll-cue i{display:block;width:15px;height:24px;border:1px solid #ffffff75;border-radius:20px;position:relative}
+ .scroll-cue i:after{content:'';position:absolute;left:5px;top:4px;width:3px;height:5px;border-radius:3px;background:#ff985b;animation:indicate 1.8s infinite}
+ @keyframes indicate{0%,100%{opacity:0;transform:translateY(0)}30%{opacity:1}78%{opacity:0;transform:translateY(8px)}}
+ @media(max-width:800px){
+ .flight:after{height:128vh;height:128svh}
+ .flight .hero{padding-bottom:86px}
+ .flight #universe{top:clamp(140px,23svh,calc(70px + min(33vw,200px)))}
+ .flight .intro{padding-top:calc(clamp(140px,23svh,70px + min(33vw,200px)) + min(25vw,162px) + 10px)}
+ .intro h1{margin-top:clamp(20px,3.8svh,36px);margin-bottom:clamp(20px,3.5svh,32px)}
+ .scroll-cue{bottom:4%;font-size:.7rem;gap:10px}
+ .scroll-cue i{height:20px;width:1px;background:linear-gradient(transparent,#ffa770);border:none}
+ .scroll-cue i:after{display:none}
+ }
+ @media(max-height:550px) and (orientation:landscape){
+ .flight .hero{padding-bottom:0;display:grid;text-align:left;align-items:center}
+ .flight .intro{padding:84px 0 57px;width:90%}
+ .intro h1{margin:12px 0;font-size:min(5vw,7.8svh)}
+ .intro p{font-size:.86rem;max-width:none;text-align:left;line-height:1.35}
+ .intro .actions,.available{justify-content:flex-start;margin-top:12px}
+ .intro .pill{height:42px}
+ .flight #universe{top:51%;left:78%;width:106vw;mask-image:linear-gradient(to right,transparent,black 42%)}
+ .scroll-cue{display:none}
+ }
+}

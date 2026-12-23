@@ -1,7 +1,7 @@
 (()=>{
  const canvas=document.querySelector('#orbit'),hero=document.querySelector('.hero')
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
- if(!canvas||!hero||reduced.matches)return
+ if(!canvas||!hero||reduced.matches||matchMedia('(max-width:800px), (pointer:coarse)').matches)return
  const g=canvas.getContext('webgl',{alpha:false,antialias:false,preserveDrawingBuffer:false,powerPreference:'low-power'})
  if(!g)return
  const ext=g.getExtension('WEBGL_debug_renderer_info')
@@ -99,7 +99,8 @@
  canvas.width=width;canvas.height=Math.round(width*.75);g.viewport(0,0,width,canvas.height)
  }
  function render(t){
- if(t-last>=(innerWidth<760?49:32)){
+ if(scrollY>innerHeight*.34)return;
+ if(t-last>=32){
  last=t;x+=(nx-x)*.095;y+=(ny+Math.min(1,scrollY/innerHeight)-y)*.10
  g.uniform1f(tm,(t-start)*.00072);g.uniform2f(tilt,x,y);g.drawArrays(g.TRIANGLES,0,3)
  canvas.style.opacity='1'
@@ -111,6 +112,7 @@
  if(!reduced.matches&&visible&&!document.hidden)frame=requestAnimationFrame(render)
  }
  resize()
+ addEventListener('scroll',()=>{if(scrollY<=innerHeight*.34&&last<performance.now()-90)update()},{passive:true})
  hero.addEventListener('pointermove',ev=>{nx=ev.clientX/innerWidth-.5;ny=ev.clientY/innerHeight-.5})
  hero.addEventListener('pointerleave',()=>{nx=ny=0})
  addEventListener('resize',resize)

@@ -15,46 +15,142 @@ addEventListener('scroll',progress,{passive:true})
 addEventListener('resize',progress);progress()
 $('.belt').append($('.belt>div').cloneNode(true))
 ;(()=>{
- const hero=$('.hero'),sky=$('#dust'),ctx=sky.getContext('2d')
- let seed=873,rand=()=>((seed=seed*16807%2147483647)/2147483647)
- const stars=Array.from({length:470},()=>({x:rand()*2-1,y:rand()*2-1,z:rand(),r:rand()**3*1.35+.3,phase:rand()*6.28}))
- let w,h,frame,active=false,then=-100,mx=0,my=0,px=0,py=0
+ const hero=$('.hero'),track=$('.flight'),intro=$('.intro'),space=$('#universe')
+ const sky=$('#dust'),ctx=sky.getContext('2d'),work=$('#work'),cue=$('.scroll-cue')
+ const small=matchMedia('(max-width:800px)')
+ const clamp=x=>Math.min(1,Math.max(0,x))
+ const ease=(a,b,x)=>{const u=clamp((x-a)/(b-a));return u*u*(3-2*u)}
+ let seed=873
+ const rand=()=>((seed=seed*16807%2147483647)/2147483647)
+ const stars=Array.from({length:550},()=>({
+  theta:rand()*Math.PI*2,slot:rand(),orbit:.15+rand()**1.5*.85,
+  r:.34+rand()**3*1.1,tint:rand(),phase:rand()*6.28
+ }))
+ let W,H,view,lead,distance,originX,originY,radius,phone,frame=0,last=0,painted=-1
+ let mx=0,my=0,px=0,py=0,position=0,queued=0
+ const fragments=[...document.querySelectorAll('#work>h2,#work>.tabs,#work>.collection')]
  function size(){
-  w=sky.clientWidth;h=sky.clientHeight
-  const d=Math.min(devicePixelRatio,1.6);sky.width=w*d;sky.height=h*d;ctx.setTransform(d,0,0,d,0,0)
+  queued=0
+  W=hero.clientWidth;H=hero.clientHeight
+  view=$('.viewport-meter').offsetHeight
+  lead=Math.max(0,H-view)
+  distance=Math.max(1,track.offsetHeight-H)
+  originX=space.offsetLeft;originY=space.offsetTop
+  radius=space.offsetWidth/8.1
+  phone=small.matches
+  const d=Math.min(devicePixelRatio,phone?1.35:1.55,Math.sqrt(2350000/(W*H)))
+  sky.width=Math.round(W*d);sky.height=Math.round(H*d);ctx.setTransform(d,0,0,d,0,0)
+  hero.style.top=-lead+'px'
+  position=clamp((scrollY-lead)/distance);painted=-1
+  if(reduced.matches){
+   cancelAnimationFrame(frame);frame=0
+   for(const el of [space,hero,intro,cue,work,...fragments])el.removeAttribute('style')
+   intro.inert=false;work.inert=false
+   return
+  }
+  update(position);wake()
  }
- function draw(t){
-  if(t-then>31){
-   then=t
-   const offset=Math.max(0,Math.min(1,scrollY/h))
-   px+=(mx-px)*.06;py+=(my-py)*.06
-   $('#universe').style.transform='translate(-50%,-50%) translate('+(-px*13)+'px,'+(offset*55-py*9)+'px) scale('+(1+offset*.24)+')'
-   ctx.clearRect(0,0,w,h)
-   for(const star of stars){
-    const depth=(star.z+1-(t*.000008+offset*.23)%1)%1+.14
-    const x=w*.5+(w*star.x*.53-18*px)/depth, y=h*.5+(h*star.y*.54-14*py+offset*63)/depth
-    if(x<0||y<0||x>w||y>h)continue
-    const dx=x-(w<=800?w*.5:w*.74),dy=y-(w<=800?40+Math.min(.33*w,200):h*.51)
-    if(Math.hypot(dx,dy)<Math.min(200,w*(w<=800?.186:.12)))continue
-    const r=Math.min(1.7,star.r*.59/depth)
-    ctx.globalAlpha=Math.min(.76,(.36+.2*Math.sin(t*.00065+star.phase))*(1.16-depth)*2)
-    ctx.fillStyle=star.phase<2?'#ffbf90':'#d6ecff'
-    ctx.beginPath();ctx.arc(x,y,r,0,6.284);ctx.fill()
-    if(r>1.3){ctx.fillRect(x-4,y-.35,8,.7);ctx.fillRect(x-.35,y-4,.7,8)}
+ function measure(){if(!queued)queued=requestAnimationFrame(size)}
+ function update(p){
+  const approach=ease(0,.43,p),fade=ease(.01,.235,p)
+  const travel=clamp(p/.72)
+  const zoom=Math.exp(Math.log(Math.max(8,Math.hypot(W,view)*.88/radius))*Math.pow(travel,1.56))
+  const x=(W/2-originX)*approach-px*13*(1-approach)
+  const y=(lead+view*.5-originY)*approach-py*9*(1-approach)
+  const bank=approach*6+Math.pow(travel,3)*27
+  // Put the camera just above the near side of the disk as it passes the horizon.
+  space.style.transform='translate3d(-50%,-50%,0) translate3d('+x+'px,'+y+'px,0) rotate('+bank+'deg) scale('+zoom+') translateY('+(ease(.23,.66,p)*radius*.16)+'px)'
+  space.style.opacity=1-ease(.46,.69,p)
+  hero.style.setProperty('--veil',1-ease(0,.36,p))
+  intro.style.opacity=1-fade
+  intro.style.transform='translate3d('+(phone?0:-fade*W*.095)+'px,'+((phone?1:-1)*fade*view*.14)+'px,0) scale('+(1+.11*fade)+')'
+  intro.inert=fade>.93
+  cue.style.opacity=1-ease(0,.095,p)
+  work.inert=p<.62
+  work.style.pointerEvents=p<.62?'none':''
+  fragments.forEach((el,i)=>{
+   const appear=ease(.55+i*.036,.79+i*.059,p)
+   el.style.opacity=appear
+   el.style.transform=appear===1?'none':'translate3d(0,'+((1-appear)*(i===2?47:14))+'px,0) scale('+(.58+appear*.42)+')'
+  })
+  painted=p
+ }
+ function paint(t,p){
+  ctx.clearRect(0,0,W,H)
+  if(p>.925)return
+  const approach=ease(0,.43,p),flight=ease(.08,.72,p),warp=ease(.17,.6,p)*(1-ease(.59,.89,p))
+  const alpha=1-ease(.68,.92,p)
+  const cx=originX+(W/2-originX)*approach,cy=originY+(lead+view/2-originY)*approach
+  const half=Math.hypot(W,view)*.54
+  const count=phone?310:stars.length
+  const age=t*.000007+flight*1.6+p*.16
+  const roll=flight*.68
+  const minRadius=radius*(1-ease(.28,.61,p))
+  ctx.lineCap='round'
+  for(let i=0;i<count;i++){
+   const star=stars[i],z=1-((star.slot+age)%1)
+   const theta=star.theta+roll+flight*.24*(1-z)
+   const r=half*star.orbit/(z+.035)
+   if(r<minRadius||r>half*2.15)continue
+   const dx=Math.cos(theta)*r,dy=Math.sin(theta)*r
+   const x=cx+dx-12*px,y=cy+dy-12*py
+   if(x<-2||x>W+2||y<-2||y>H+2)continue
+   const shine=alpha*ease(0,.23,1-z)*ease(minRadius,minRadius+40,r)
+   const color=star.tint<.48?'#ffd3ab':star.tint<.82?'#dceaff':'#ff8849'
+   const width=Math.min(1.7,star.r*.64/(z+.11))
+   ctx.globalAlpha=clamp(shine*(.4+.22*Math.sin(t*.00065+star.phase)+.70*warp))
+   if(warp>.02){
+    const lens=warp*(.095+.34*(1-z))*.82
+    ctx.strokeStyle=color;ctx.lineWidth=width
+    ctx.beginPath();ctx.moveTo(x,y)
+    ctx.lineTo(x-dx*lens+dy*lens*.13,y-dy*lens-dx*lens*.13);ctx.stroke()
+   }else{
+    ctx.fillStyle=color;ctx.fillRect(x,y,width*1.5,width*1.5)
    }
   }
-  frame=requestAnimationFrame(draw)
+  if(warp>.02){
+   ctx.globalAlpha=warp*.65
+   const mist=ctx.createRadialGradient(cx,cy,half*.04,cx,cy,half)
+   mist.addColorStop(0,'#00000000');mist.addColorStop(.52,'#d756190b');mist.addColorStop(1,'#ff82356e')
+   ctx.fillStyle=mist;ctx.fillRect(0,0,W,H)
+  }
+  ctx.globalAlpha=1
  }
- function play(){
-  cancelAnimationFrame(frame)
-  if(active&&!document.hidden&&!reduced.matches)frame=requestAnimationFrame(draw)
-  else if(reduced.matches)$('#universe').style.transform=''
+ function tick(t){
+  frame=0
+  if(reduced.matches)return
+  const target=clamp((scrollY-lead)/distance)
+  const dt=Math.max(1,Math.min(80,t-last||16));last=t
+  // Follow touch movement immediately. Dampen individual wheel notches on desktop.
+  if(phone||Math.abs(target-position)>.32||target===1||target===0)position=target
+  else position+=(target-position)*(1-Math.exp(-dt/54))
+  if(Math.abs(position-target)<.00025)position=target
+  const moving=painted!==position
+  const pointer=Math.abs(mx-px)+Math.abs(my-py)>.002
+  px+=(mx-px)*.1;py+=(my-py)*.1
+  if(moving||pointer)update(position)
+  if(moving||pointer||t-lastPaint>(phone?47:31)){paint(t,position);lastPaint=t}
+  if(position<.925||position!==target)wake()
  }
- hero.addEventListener('pointermove',ev=>{mx=ev.clientX/innerWidth-.5;my=ev.clientY/innerHeight-.5})
+ let lastPaint=-100
+ function wake(){
+  if(!frame&&!reduced.matches&&!document.hidden)frame=requestAnimationFrame(tick)
+ }
+ hero.addEventListener('pointermove',ev=>{
+  if(ev.pointerType!=='mouse')return
+  mx=ev.clientX/W-.5;my=ev.clientY/H-.5
+ })
  hero.addEventListener('pointerleave',()=>{mx=my=0})
- size();addEventListener('resize',size);document.addEventListener('visibilitychange',play);reduced.addEventListener('change',play)
- new IntersectionObserver(([e])=>{active=e.isIntersecting;play()}).observe(hero)
+ addEventListener('scroll',()=>{if(position!==1||scrollY<lead+distance)wake()},{passive:true})
+ addEventListener('pageshow',measure)
+ document.addEventListener('visibilitychange',wake)
+ reduced.addEventListener('change',size)
+ size()
+ if('ResizeObserver'in window){
+  const ro=new ResizeObserver(measure);ro.observe(hero);ro.observe(track)
+ }else addEventListener('resize',measure)
 })()
+
 
 const projects={
 rent:{title:'Аренда помещений',sub:'Сайт для бизнеса',text:'Для базы под Казанью сделал интерактивный план территории. Можно выбрать корпус, посмотреть фотографии и подобрать помещение по площади и типу отопления.',images:['snap1','more1'],shots:['Главная','План базы'],url:'https://kazan-business-spaces-7m12.salavattuhfetullov.chatgpt.site/'},
@@ -121,5 +217,5 @@ if(!reduced.matches&&'IntersectionObserver' in window){
  e.target.animate([{opacity:0,transform:'translateY(24px)'},{opacity:1,transform:'translateY(0)'}],{duration:570,easing:'ease-out'})
  watch.unobserve(e.target)
  }),{threshold:.08})
- $$('.block h2,.tile,.process li,.bio>div').forEach(el=>watch.observe(el))
+ $$('.block:not(#work) h2,.process li,.bio>div').forEach(el=>watch.observe(el))
 }
