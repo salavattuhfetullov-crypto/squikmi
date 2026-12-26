@@ -11,14 +11,16 @@
 <meta property="og:url" content="https://salavattuhfetullov-crypto.github.io/squikmi/">
 <link rel="canonical" href="https://salavattuhfetullov-crypto.github.io/squikmi/">
 <link rel="preload" as="image" href="orbit.webp?v=7">
-<link rel="icon" href="mark.svg"><link rel="preload" href="unbounded.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="icon" href="mark.svg">
 <link rel="stylesheet" href="style.css?v=8">
 <script defer src="app.js?v=8"></script><script defer src="orbit.js?v=8"></script>
+<link rel="stylesheet" href="pricing.css">
+<script defer src="pricing.js"></script>
 </head>
 <body id="top">
 <header><div class="wrap bar">
 <a class="logo" href="#top" aria-label="Squikmi, наверх"><img src="mark.svg" width="38" height="38" alt="">squikmi</a>
-<nav id="menu"><a href="#work">Работы</a><a href="#services">Услуги</a><a href="#about">Обо мне</a><a href="#contacts">Контакты</a></nav>
+<nav id="menu"><a href="#work">Работы</a><a href="#services">Услуги</a><a href="#pricing">Цены</a><a href="#about">Обо мне</a><a href="#contacts">Контакты</a></nav>
 <a href="#contacts" class="pill topcta">Обсудить проект</a>
 <button class="menu" aria-label="Меню" aria-controls="menu" aria-expanded="false"><span></span><span></span></button>
 </div><div class="progress"></div></header>
@@ -30,7 +32,7 @@
 <div class="available label"><i></i>Открыт для проектов</div>
 <h1>Создаю сайты,<br>которые<br><span class="accent" id="phrase">притягивают</span></h1>
 <p>Я Салават, веб-дизайнер и разработчик.<br>Проектирую интерфейсы, пишу код и создаю 3D.</p>
-<div class="actions"><a href="#work" class="pill primary">Смотреть работы</a><a class="pill outline" href="#contacts">Обсудить проект</a></div>
+<div class="actions"><a href="#work" class="pill primary">Смотреть работы</a><a class="pill outline" href="#pricing">Узнать цену</a></div>
 </div>
 <div class="scroll-cue" aria-hidden="true"><i></i>Листайте вниз</div>
 </section>
@@ -77,6 +79,82 @@
 <details><summary>Веб-приложение</summary><p>Сначала спроектирую главное действие пользователя. Например, в «Хоуми Фитнес» можно открыть план на сегодня, выполнить упражнения и отметить подходы.</p></details>
 <details><summary>Интерактивный 3D-сайт</summary><p>Сделаю сцену, в которой можно вращать объект или управлять камерой при прокрутке. Для устройств без WebGL подготовлю статичную версию.</p></details>
 </div></section>
+<section id="pricing" class="wrap block" aria-labelledby="priceTitle">
+ <div class="label sectionlabel">Тарифы</div>
+ <h2 id="priceTitle">Сколько стоит <span class="accent">сайт?</span></h2>
+ <p class="quote-lead">Выберите тариф. 3D и поддержка оплачиваются отдельно.</p>
+ <div class="quote-plans" role="radiogroup" aria-label="Тариф на разработку сайта">
+  <label class="quote-plan">
+    <input type="radio" name="plan" value="8000" data-name="Портфолио" checked>
+    <span class="quote-mark"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4.6 4.7L19 7" stroke-width="2.8"/></svg></span>
+    <span class="plan-icon"><svg viewBox="0 0 38 38" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="31" height="27" rx="4"/><circle cx="12" cy="14" r="3"/><path d="M4 28l7-6 5 4 9-10 9 9"/></svg></span>
+    <span class="quote-title">Портфолио</span>
+    <span class="quote-price">8 000 ₽</span>
+    <span class="quote-purpose">Только работы и контакты</span>
+    <span class="quote-details">Соберу галерею ваших работ и добавлю кнопки «Написать» и «Позвонить», чтобы с вами могли сразу связаться.</span>
+  </label>
+  <label class="quote-plan">
+    <input type="radio" name="plan" value="18000" data-name="Для бизнеса" >
+    <span class="quote-mark"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4.6 4.7L19 7" stroke-width="2.8"/></svg></span>
+    <span class="plan-icon"><svg viewBox="0 0 38 38" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="31" height="29" rx="4"/><path d="M3 13h31M9 8.5h1m4 0h1M9 20h15M9 26h8"/></svg></span>
+    <span class="quote-title">Для бизнеса</span>
+    <span class="quote-price">18 000 ₽</span>
+    <span class="quote-purpose">Принимать заявки</span>
+    <span class="quote-details">К портфолио добавлю услуги, цены, частые вопросы и форму заявки с уведомлением в Telegram.</span>
+  </label>
+  <label class="quote-plan">
+    <input type="radio" name="plan" value="35000" data-name="Автоматизация" >
+    <span class="quote-mark"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4.6 4.7L19 7" stroke-width="2.8"/></svg></span>
+    <span class="plan-icon"><svg viewBox="0 0 38 38" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="11" height="11" rx="3"/><rect x="23" y="23" width="11" height="11" rx="3"/><path d="M19 8h6q4 0 4 4v5m-4-4 4 4 4-4M18 29h-6q-4 0-4-4v-5m-4 4 4-4 4 4"/></svg></span>
+    <span class="quote-title">Автоматизация</span>
+    <span class="quote-price">35 000 ₽</span>
+    <span class="quote-purpose">Разбирать заявки</span>
+    <span class="quote-details">К сайту для бизнеса подключу один сценарий или ИИ-агента. Например, он занесёт заявки в таблицу и пришлёт сводку.</span>
+  </label>
+  <label class="quote-plan">
+    <input type="radio" name="plan" value="50000" data-name="ИИ-консультант" >
+    <span class="quote-mark"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4.6 4.7L19 7" stroke-width="2.8"/></svg></span>
+    <span class="plan-icon"><svg viewBox="0 0 38 38" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 5H9q-6 0-6 6v11q0 6 6 6h2v6l8-6h9q6 0 6-6v-4M10 15h8M10 21h15"/><path d="M29 1q0 7 7 7-7 0-7 7 0-7-7-7 7 0 7-7Z"/></svg></span>
+    <span class="quote-title">ИИ-консультант</span>
+    <span class="quote-price">50 000 ₽</span>
+    <span class="quote-purpose">Отвечать клиентам</span>
+    <span class="quote-details">К автоматизации добавлю чат с ИИ. Он ответит по вашим материалам, соберёт контакты и передаст вам сложные вопросы.</span>
+  </label>
+ </div>
+ <h3 class="quote-extra-title">Отдельные услуги</h3>
+ <div class="quote-options">
+  <label class="quote-option">
+   <input type="checkbox" id="sceneExtra" value="3999">
+   <span class="quote-icon"><svg viewBox="0 -16 136 120" class="wire" aria-hidden="true" fill="none">
+    <defs><linearGradient id="gold3" x1="0" x2="0.9" y1="0.15" y2="0.85"><stop stop-color="#fff5be"/><stop offset=".46" stop-color="#ffab61"/><stop offset="1" stop-color="#ed6222"/></linearGradient></defs>
+    <g stroke="url(#gold3)" stroke-width=".76"><ellipse rx="32.0" ry="15.0" transform="translate(97.0 36.3) rotate(10.5)" opacity="0.53"/><ellipse rx="32.0" ry="15.0" transform="translate(96.6 39.5) rotate(18.5)" opacity="0.57"/><ellipse rx="32.0" ry="15.0" transform="translate(95.6 43.1) rotate(26.1)" opacity="0.61"/><ellipse rx="32.0" ry="15.0" transform="translate(93.8 46.9) rotate(33.0)" opacity="0.64"/><ellipse rx="32.0" ry="15.0" transform="translate(91.5 50.3) rotate(39.1)" opacity="0.68"/><ellipse rx="32.0" ry="15.0" transform="translate(88.5 53.2) rotate(44.2)" opacity="0.71"/><ellipse rx="32.0" ry="15.0" transform="translate(85.0 55.1) rotate(48.2)" opacity="0.73"/><ellipse rx="32.0" ry="15.0" transform="translate(81.2 56.0) rotate(51.1)" opacity="0.75"/><ellipse rx="32.0" ry="15.0" transform="translate(77.0 55.6) rotate(52.7)" opacity="0.77"/><ellipse rx="32.0" ry="15.0" transform="translate(72.5 54.2) rotate(53.0)" opacity="0.78"/><ellipse rx="32.0" ry="15.0" transform="translate(68.0 51.7) rotate(51.9)" opacity="0.78"/><ellipse rx="32.0" ry="15.0" transform="translate(63.5 48.5) rotate(49.7)" opacity="0.78"/><ellipse rx="32.0" ry="15.0" transform="translate(59.0 44.9) rotate(46.1)" opacity="0.77"/><ellipse rx="32.0" ry="15.0" transform="translate(54.8 41.1) rotate(41.5)" opacity="0.75"/><ellipse rx="32.0" ry="15.0" transform="translate(51.0 37.7) rotate(35.8)" opacity="0.73"/><ellipse rx="32.0" ry="15.0" transform="translate(47.5 34.8) rotate(29.3)" opacity="0.71"/><ellipse rx="32.0" ry="15.0" transform="translate(44.5 32.9) rotate(22.0)" opacity="0.68"/><ellipse rx="32.0" ry="15.0" transform="translate(42.2 32.0) rotate(14.2)" opacity="0.64"/><ellipse rx="32.0" ry="15.0" transform="translate(40.4 32.4) rotate(6.0)" opacity="0.61"/><ellipse rx="32.0" ry="15.0" transform="translate(39.4 33.8) rotate(-2.3)" opacity="0.57"/><ellipse rx="32.0" ry="15.0" transform="translate(39.0 36.3) rotate(-10.5)" opacity="0.53"/><ellipse rx="32.0" ry="15.0" transform="translate(39.4 39.5) rotate(-18.5)" opacity="0.49"/><ellipse rx="32.0" ry="15.0" transform="translate(40.4 43.1) rotate(-26.1)" opacity="0.45"/><ellipse rx="32.0" ry="15.0" transform="translate(42.2 46.9) rotate(-33.0)" opacity="0.42"/><ellipse rx="32.0" ry="15.0" transform="translate(44.5 50.3) rotate(-39.1)" opacity="0.38"/><ellipse rx="32.0" ry="15.0" transform="translate(47.5 53.2) rotate(-44.2)" opacity="0.35"/><ellipse rx="32.0" ry="15.0" transform="translate(51.0 55.1) rotate(-48.2)" opacity="0.33"/><ellipse rx="32.0" ry="15.0" transform="translate(54.8 56.0) rotate(-51.1)" opacity="0.31"/><ellipse rx="32.0" ry="15.0" transform="translate(59.0 55.6) rotate(-52.7)" opacity="0.29"/><ellipse rx="32.0" ry="15.0" transform="translate(63.5 54.2) rotate(-53.0)" opacity="0.28"/><ellipse rx="32.0" ry="15.0" transform="translate(68.0 51.7) rotate(-51.9)" opacity="0.28"/><ellipse rx="32.0" ry="15.0" transform="translate(72.5 48.5) rotate(-49.7)" opacity="0.28"/><ellipse rx="32.0" ry="15.0" transform="translate(77.0 44.9) rotate(-46.1)" opacity="0.29"/><ellipse rx="32.0" ry="15.0" transform="translate(81.2 41.1) rotate(-41.5)" opacity="0.31"/><ellipse rx="32.0" ry="15.0" transform="translate(85.0 37.7) rotate(-35.8)" opacity="0.33"/><ellipse rx="32.0" ry="15.0" transform="translate(88.5 34.8) rotate(-29.3)" opacity="0.35"/><ellipse rx="32.0" ry="15.0" transform="translate(91.5 32.9) rotate(-22.0)" opacity="0.38"/><ellipse rx="32.0" ry="15.0" transform="translate(93.8 32.0) rotate(-14.2)" opacity="0.42"/><ellipse rx="32.0" ry="15.0" transform="translate(95.6 32.4) rotate(-6.0)" opacity="0.45"/><ellipse rx="32.0" ry="15.0" transform="translate(96.6 33.8) rotate(2.3)" opacity="0.49"/></g></svg></span>
+   <span class="quote-addon">3D на сайте</span>
+   <span class="quote-cost"><s>5 000 ₽</s> +3 999 ₽</span>
+   <span class="quote-details">Разовая доплата за интерактивную сцену. Например, товар можно будет вращать пальцем.</span>
+   <span class="quote-switch"></span>
+  </label>
+  <label class="quote-option">
+   <input type="checkbox" id="careExtra" value="5000">
+   <span class="quote-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 6v6l4 2"/></svg></span>
+   <span class="quote-addon">Поддержка сайта</span>
+   <span class="quote-cost">5 000 ₽<small>/мес.</small></span>
+   <span class="quote-details">До двух часов в месяц на небольшие правки. Обновлю работы, тексты и цены после запуска.</span>
+   <span class="quote-switch"></span>
+  </label>
+ </div>
+ <div class="quote-dock" hidden>
+  <div class="quote-summary">
+   <div class="quote-total" aria-live="polite" aria-atomic="true">
+    <span class="quote-label" id="quoteBreakdown">За разработку</span>
+    <strong id="quoteAmount">8 000 ₽</strong>
+    <span id="quoteCare" hidden></span>
+   </div>
+   <button type="button" class="pill primary" id="quoteDiscuss" aria-haspopup="dialog">Обсудить<span> проект</span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13" stroke-width="2.2"/></svg></button>
+  </div>
+ </div>
+ <noscript><a class="pill primary" href="#contacts">Обсудить проект</a></noscript>
+ <p class="quote-terms">Объём работ и сроки согласуем до старта. Если понадобятся платные сервисы, хостинг или доступ к ИИ, заранее обсудим их стоимость отдельно.</p>
+</section>
 <section class="wrap block bio" id="about">
 <div><div class="label sectionlabel">Обо мне</div><h2>Салават<br><span class="accent">Squikmi</span></h2></div>
 <div><p>Мне нравится соединять дизайн и код. В один день я разбираюсь, как показать склады на карте, в другой — как провести камеру сквозь ночной город в приложении для тренировок.</p><p>Веду проект сам. Со мной можно обсудить и первый набросок, и последнюю правку перед запуском.</p></div>
@@ -103,5 +181,17 @@
 <button class="close" aria-label="Закрыть">×</button><div class="preview"></div><div class="shots" role="group" aria-label="Выбрать экран"></div><div class="info"><div class="label"></div><h3 id="caseTitle"></h3><p></p><a class="pill primary" target="_blank" rel="noopener">Открыть сайт</a></div>
 </div></dialog>
 <dialog id="maxInfo" aria-labelledby="maxTitle"><div class="inside info"><button class="close" aria-label="Закрыть">×</button><h3 id="maxTitle">Написать в MAX</h3><p>Скопируйте номер и вставьте его в поиск по контактам в MAX.</p><strong>+7 927 033-71-27</strong><div class="actions"><button id="copy" class="pill primary" aria-live="polite">Скопировать</button><a class="pill outline" href="https://web.max.ru/" target="_blank" rel="noopener">Открыть MAX</a></div></div></dialog>
+<dialog id="quoteBox" aria-labelledby="quoteBoxTitle"><div class="inside info">
+ <button class="close" type="button" aria-label="Закрыть">×</button>
+ <h3 id="quoteBoxTitle">Написать Салавату</h3>
+ <label for="quoteText">Добавьте пару слов о проекте</label>
+ <textarea id="quoteText" rows="6"></textarea>
+ <div class="quote-tools">
+  <button type="button" id="quoteCopy" aria-live="polite">Скопировать текст</button>
+  <a href="#contacts" id="quoteContacts">Все контакты</a>
+ </div>
+ <div class="social"><a id="quoteTG" class="pill primary" href="https://t.me/+79270337127" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M21.5 3.2 18.4 20c-.2 1.1-.9 1.4-1.8.9l-5.3-4-2.6 2.6c-.3.3-.5.4-1 .4l.4-5.5 10-9c.4-.4-.1-.6-.6-.3L5.1 13 0 11.4c-1-.3-1-1 .2-1.5l20-7.7c.9-.3 1.5 0 1.3 1z"/></svg>Telegram</a><a id="quoteWA" class="pill outline" href="https://wa.me/79270337127" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 1a11 11 0 0 0-9.6 16.4L1 23l5.8-1.5A11 11 0 1 0 12 1m0 2A9 9 0 1 1 7 19.5l-3.3.8.9-3.2A9 9 0 0 1 12 3M7 7c-3 3 3.6 10.2 7.7 10.2 1.8 0 3-1.5 2.7-2.4l-2.9-1.4-1.4 1.3c-1.8-.8-3.1-2-3.8-3.6l1-1.4L9 6.8z"/></svg>WhatsApp</a></div>
+ <p>Проверьте черновик в мессенджере перед отправкой. Если текст не появился, скопируйте его из этого окна.</p>
+</div></dialog>
 </body></html>
 
